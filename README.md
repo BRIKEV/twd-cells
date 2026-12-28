@@ -52,11 +52,13 @@ The same tests run headless with [`twd-cli`](https://twd.dev/ci-execution), no
 rewriting, no separate suite:
 
 ```bash
-# with the dev server running on http://localhost:5173
 npx twd-cli run
 ```
 
-Configuration lives in [`twd.config.json`](twd.config.json). A GitHub Action
+[`twd.config.json`](twd.config.json) sets `url` and `webServer.command`
+(`npm run dev:ci -- --strictPort`). `twd-cli` starts that server if
+http://localhost:5173 is not already answering, then stops it when the run
+ends. A GitHub Action
 ([`.github/workflows/twd.yml`](.github/workflows/twd.yml)) runs the suite and
 collects coverage on every push and pull request, using the official
 [`BRIKEV/twd-cli` action](https://twd.dev/ci-execution).
@@ -68,8 +70,7 @@ collects coverage on every push and pull request, using the official
 it exposes `window.__coverage__`. twd-cli collects it as-is:
 
 ```bash
-npm run dev:ci           # instrumented dev server
-npx twd-cli run          # collects window.__coverage__ into .nyc_output/
+npx twd-cli run          # starts dev:ci, collects window.__coverage__ into .nyc_output/
 npm run coverage:report  # nyc -> text + HTML at coverage/index.html
 ```
 

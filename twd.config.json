@@ -1,5 +1,6 @@
 {
   "url": "http://localhost:5173",
+  "webServer": { "command": "npm run dev:ci -- --strictPort" },
   "timeout": 15000,
   "coverage": true,
   "retryCount": 2
