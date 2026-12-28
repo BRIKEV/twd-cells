@@ -135,8 +135,8 @@ small, but they're the difference between "tests don't run" and "tests just work
 
 1. **The service worker must have root scope.** Request mocking is a Service
    Worker. Served from `/src/mock-sw.js` its scope is `/src/`, so it can't
-   intercept requests from the app at `/`. It lives in
-   [`public/mock-sw.js`](public/mock-sw.js) → served at `/mock-sw.js` → root scope.
+   intercept requests from the app at `/`. The `twd()` plugin serves it at
+   `/mock-sw.js` in development → root scope, with no file to keep in `public/`.
 
 2. **Open Cells uses hashbang routing.** With `useHistory: false`, the router
    listens to `hashchange` on `#!/...` URLs, not the History API. The one helper
