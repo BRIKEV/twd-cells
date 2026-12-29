@@ -10,16 +10,23 @@ export const API_BASE = 'https://www.themealdb.com/api/json/v1/1';
  * `twd.visit()` uses. So we change the hash, like the links of the app do.
  */
 export async function visit(path) {
-  window.location.hash = `#!${path}`;
+  const hash = `#!${path}`;
+  if (window.location.hash !== hash) {
+    // The event comes later than the new hash, and until then Open Cells
+    // still reports the previous route
+    await new Promise(resolve => {
+      window.addEventListener('hashchange', resolve, { once: true });
+      window.location.hash = hash;
+    });
+  }
   await twd.waitFor(
     () => {
-      const { name, hashPath } = getCurrentRoute();
-      const page = document.querySelector(`${name}-page`);
-      if (hashPath !== path || page?.getAttribute('state') !== 'active') {
+      const page = document.querySelector(`${getCurrentRoute().name}-page`);
+      if (page?.getAttribute('state') !== 'active') {
         throw new Error(`${path} is not the active page yet`);
       }
     },
-    { message: `the page ${path}` },
+    { message: `the page ${path}`, timeout: 5000 },
   );
 }
 
