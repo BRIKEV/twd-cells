@@ -2,9 +2,13 @@
 
 A small recipes app built with [Open Cells](https://www.opencells.dev/) and [Lit](https://lit.dev/) web components, and tested with [TWD (Test While Developing)](https://twd.dev/). Use it to see what TWD gives you, one step at a time.
 
-![TWD sidebar running in-browser tests in an Open Cells recipes app: a test marks fish tacos as a favorite and finds them in the favorites page, and then all the tests run](docs/twd-sidebar.gif)
+![TWD sidebar running in-browser tests in an Open Cells recipes app: a test builds a shopping list from a burger recipe and changes the servings, and then all the tests run](docs/twd-sidebar.gif)
 
-Those are real tests, clicking through the real app in the browser. The recipes come from [TheMealDB](https://www.themealdb.com/), a public API, but TWD mocks every request the tests make.
+Those are real tests, clicking through the real app in the browser. Open a recipe and choose **Shopping list** to turn it into a list you can take to the shop.
+
+![An Open Cells shopping list tested with TWD: items are ticked off in the Produce tab and then in the Meat and fish tab](docs/shopping-list.gif)
+
+The recipes come from [TheMealDB](https://www.themealdb.com/), a public API, but TWD mocks every request the tests make.
 
 > This is an unofficial example. It is not affiliated with BBVA or with the Open Cells project.
 
@@ -55,36 +59,36 @@ twd({
 
 ## 2. Read a test
 
-Most tests have three parts: mock, act and check. This is a shorter version of one in `favorite-recipes.twd.test.js`:
+Most tests have three parts: mock, act and check. This is a shorter version of one in `shopping-list.twd.test.js`:
 
 ```js
-beforeEach(async () => {
-  await resetApp();
-});
-
-it('saves a favorite recipe and lists it', async () => {
+it('builds the list from a recipe and recalculates it for more servings', async () => {
   // 1. Mock the API, always before the visit
   await twd.mockRequest('recipe', {
     method: 'GET',
-    url: `${API_BASE}/lookup.php?i=52819`,
-    response: fishTacos,
+    url: `${API_BASE}/lookup.php?i=53010`,
+    response: lambBurgers,
+  });
+  await twd.mockRequest('ingredients', {
+    method: 'GET',
+    url: `${API_BASE}/list.php?i=list`,
+    response: ingredients,
   });
 
   // 2. Use the page as a person would
-  await visit('/recipe/52819');
-  await userEvent.click(
-    await findControl('button', { name: 'Add Cajun spiced fish tacos to favorites' }),
-  );
-  await userEvent.click(await findControl('link', { name: 'favorite recipes' }));
+  await visit('/recipe/53010');
+  await userEvent.click(await findControl('button', { name: 'Shopping list' }));
+  const stepper = await findComponent('servings-stepper');
+  await userEvent.click(await stepper.findByRole('button', { name: 'More servings' }));
 
   // 3. Check what happened
-  twd.should(await screenDom.findByRole('link', { name: 'Cajun spiced fish tacos' }), 'be.visible');
+  twd.should(await screenDom.findByText('625g'), 'be.visible');
 });
 ```
 
 The queries come from [Testing Library](https://testing-library.com/docs/queries/about/), so they find elements by role, label or text.
 
-`resetApp`, `visit` and `findControl` are three small helpers in [`src/twd-tests/support.js`](src/twd-tests/support.js). The next step explains them.
+A `beforeEach` runs `resetApp` first. `resetApp`, `visit`, `findControl` and `findComponent` are small helpers in [`src/twd-tests/support.js`](src/twd-tests/support.js). The next step explains them.
 
 More: [writing tests](https://twd.dev/writing-tests) and [API mocking](https://twd.dev/api-mocking).
 
@@ -94,7 +98,7 @@ More: [writing tests](https://twd.dev/writing-tests) and [API mocking](https://t
 
 In most apps you open a page with `twd.visit('/path')`, which uses the History API. This app has its routes in the hash (`#!/recipe/52819`), so `visit` changes `location.hash`, as the links of the app do. Then it waits for the `hashchange` event and until Open Cells marks the page as active: each page loads its code the first time you open it.
 
-### `findControl`: inside the Shadow DOM
+### `findControl` and `findComponent`: inside the Shadow DOM
 
 `screenDom`, the usual way to query in TWD, does not look inside a Shadow DOM. Here is what that means for each part of the app:
 
@@ -102,9 +106,10 @@ In most apps you open a page with `twd.visit('/path')`, which uses the History A
 |---|---|---|
 | Pages, such as `<recipe-page>` | Light DOM: `createRenderRoot()` returns the element | `screenDom` |
 | Material Web controls, such as `<md-outlined-button>` | Shadow DOM, with the real `<button>` or `<a>` inside | `findControl('button', { name })` |
+| Our components, `<servings-stepper>` and `<aisle-tabs>` | Shadow DOM, with their buttons inside | `findComponent('aisle-tabs')`, then `tabs.findByRole` |
 | The header, in `<app-index>` | Shadow DOM | `within(element.shadowRoot)` |
 
-`findControl` runs the same Testing Library query inside each Material control of the active page. `within` comes from `twd-js` and works with any web component:
+`findControl` runs the same Testing Library query inside each Material control of the active page. `findComponent` waits for one component and gives you the queries for its Shadow DOM. `within` comes from `twd-js` and works with any web component:
 
 ```js
 const header = document.querySelector('app-index').shadowRoot;
@@ -112,13 +117,15 @@ const toggle = within(header.querySelector('md-outlined-icon-button').shadowRoot
 await userEvent.click(await toggle.findByRole('button', { name: 'Dark Mode' }));
 ```
 
+Two details to know. The previous page stays in the DOM, hidden, so `findByText('500g')` can match both the recipe and its shopping list: `findByRole` skips what is hidden. And `userEvent.clear()` cannot focus an input inside a Shadow DOM, so [the form test](src/twd-tests/shopping-list.twd.test.js) types over the old text instead.
+
 ### `resetApp`: state that survives a test
 
 Tests run one after another in the same page, and Open Cells remembers things on purpose:
 
 - **Pages.** When you leave a page, it hides it and keeps it in the DOM. `<recipe-page>` is always kept, and opening the same recipe again does not send a request.
-- **Channels.** A channel gives its last value to every new subscriber. The categories are requested once and then read from their channel.
-- **`localStorage`.** The app saves the favorites there.
+- **Channels.** A channel gives its last value to every new subscriber. The categories are requested once and then read from their channel, and so is the shopping list.
+- **`localStorage`.** The app saves the favorites and the shopping list there.
 
 `resetApp` runs in `beforeEach` and clears the three:
 
@@ -128,6 +135,8 @@ window.$bridge.TemplateManager.removeTemplates('not-found', '__cross');
 publish('random-recipe', null);
 publish('categories', null);
 publish('liked-recipes', new Set());
+publish('ingredient-types', null);
+publish('shopping-list', null);
 localStorage.clear();
 ```
 
@@ -149,7 +158,7 @@ Some useful options:
 
 ```sh
 # Only the tests whose name matches
-npx twd-cli run --test "saves a favorite"
+npx twd-cli run --test "aisle by aisle"
 
 # Look for flaky tests: slow down the CPU and repeat
 npx twd-cli run --cpu-throttle 6 --repeat 5
@@ -217,7 +226,7 @@ More: [coverage](https://twd.dev/coverage).
 ## 7. Video of a test
 
 ```sh
-npx twd-cli run --record --test "saves a favorite"
+npx twd-cli run --record --test "aisle by aisle"
 ```
 
 This needs [ffmpeg](https://ffmpeg.org/) 8 or later. You get one clip per test in `.twd/report/recordings/`, without the sidebar.
@@ -241,7 +250,7 @@ More: [recording](https://twd.dev/recording).
 contracts/               # OpenAPI spec the mocks are checked against
 public/                  # Fonts and favicon
 src/
-├── components/          # <app-index>, <page-layout>, the error message and the API client
+├── components/          # <app-index>, <page-layout>, the error message, the shopping list and the API client
 ├── config/              # API address
 ├── css/                 # Styles of the pages, which render in light DOM
 ├── pages/               # One web component per route

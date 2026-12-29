@@ -43,7 +43,7 @@ Every run writes `.twd/report/`: `run.json` (the result), `summary.md` and `inde
 ```javascript
 import { twd, userEvent, screenDom, within, expect } from 'twd-js';
 import { describe, it, beforeEach } from 'twd-js/runner';
-import { API_BASE, findControl, resetApp, visit } from './support.js';
+import { API_BASE, findComponent, findControl, resetApp, visit } from './support.js';
 import lambBurgers from './mocks/recipeLambBurgers.json';
 ```
 
@@ -73,7 +73,10 @@ Mock after `resetApp()` and before `visit()`.
 
 - Pages (`home-page`, `recipe-page`, ...) render in light DOM (`createRenderRoot` returns `this`): use `screenDom`.
 - Material Web controls keep their `<button>`, `<a>` or `<input>` in their Shadow DOM: use `findControl(role, { name })`.
+- `<servings-stepper>` and `<aisle-tabs>` have a Shadow DOM: use `await findComponent('aisle-tabs')` and query the result.
 - `<app-index>` and `<page-layout>` have a Shadow DOM: use `within(element.shadowRoot)`.
+
+The previous page stays in the DOM, hidden: `findByText` can match it, `findByRole` does not. `userEvent.clear()` fails inside a Shadow DOM: use `userEvent.type` with `initialSelectionStart` and `initialSelectionEnd`.
 
 Material Web changes `selected` after the click event. Listen to `change` in the app, not to `click`.
 
