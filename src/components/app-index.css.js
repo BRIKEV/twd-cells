@@ -2,15 +2,6 @@ import { css } from 'lit';
 
 export const styles = css`
   :host {
-    --on-surface-variant: var(--on-surface-variant-dark, #53433f);
-    --on-surface: var(--on-surface-dark, #1f1b13);
-    --primary: var(--primary-dark, #725c0c);
-    --surface: var(--surface-dark, #fff8f0);
-    --surface-container-highest: var(--surface-container-highest-dark, #eae2d4);
-    --surface-container: var(--surface-container-dark, #f5eddf);
-    --outline: var(--outline-dark, #85736e);
-    --header-gradient: var(--header-gradient-dark, rgba(255, 248, 240, 1));
-
     /* icon-button */
     --md-outlined-icon-button-hover-state-layer-color: var(--surface-container-highest);
     --md-outlined-icon-button-pressed-state-layer-color: var(--surface-container-highest);
@@ -31,6 +22,8 @@ export const styles = css`
   }
 
   header {
+    position: relative;
+    z-index: 1;
     width: 100%;
     background-color: var(--surface);
     color: var(--primary);
@@ -50,11 +43,16 @@ export const styles = css`
     content: '';
     width: 100%;
     height: 2.75rem;
-    background: linear-gradient(0deg, rgba(255, 255, 255, 0) 0%, var(--header-gradient) 100%);
+    background: linear-gradient(0deg, transparent 0%, var(--header-gradient) 100%);
     position: absolute;
     bottom: -1.5rem;
     left: 0;
     z-index: 1;
+  }
+
+  .header-content > * {
+    position: relative;
+    z-index: 2;
   }
 
   .header-logo {
@@ -64,14 +62,24 @@ export const styles = css`
   }
 
   h1 {
-    font-size: 1.5rem;
+    margin: 0;
+    font-size: 1.375rem;
     line-height: 1.5rem;
-    font-weight: 300;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .header-logo md-icon {
+    color: var(--accent);
   }
 
   a {
     text-decoration: none;
-    color: var(--primary);
+    color: var(--primary-strong);
+  }
+  a:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
   }
 
   main {
@@ -111,31 +119,5 @@ export const styles = css`
     header {
       max-width: 71.5rem;
     }
-  }
-
-  /* DARK MODE */
-  /* @media (prefers-color-scheme: dark) {
-    :host {
-      --primary-dark: #E2C46D;
-      --on-surface-dark: #EAE2D4;
-      --on-surface-variant-dark: #CFC6B4;
-      --surface-container-dark: #2D2A21;
-      --surface-container-high-dark: #2D2A21;
-      --surface-container-highest-dark: #38342B;
-      --surface-dark: #16130B;
-      --outline-dark: #989080;
-    }
-  } */
-
-  :root[color-scheme-dark] {
-    --primary-dark: #e2c46d;
-    --on-surface-dark: #eae2d4;
-    --on-surface-variant-dark: #cfc6b4;
-    --surface-container-dark: #2d2a21;
-    --surface-container-high-dark: #2d2a21;
-    --surface-container-highest-dark: #38342b;
-    --surface-dark: #16130b;
-    --outline-dark: #989080;
-    --header-gradient-dark: rgba(22, 19, 11, 1);
   }
 `;

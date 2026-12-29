@@ -18,9 +18,9 @@
   flex-direction: column;
   gap: 1.5rem;
   padding: 1rem;
+  border: 1px solid var(--hairline);
   border-radius: var(--border-radius-container);
-  border-bottom-left-radius: 2rem;
-  background-color: var(--surface-container);
+  background-color: var(--surface);
   min-height: 19rem;
 }
 
@@ -32,9 +32,9 @@
 .page-categories .recipe-title {
   margin-top: 0;
   margin-bottom: auto;
-  font-size: 1.5rem;
-  line-height: 2rem;
-  font-weight: 300;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  font-weight: 600;
 }
 
 /* 768px */

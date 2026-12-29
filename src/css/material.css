@@ -1,6 +1,14 @@
 html {
+  --md-ref-typeface-brand: 'Archivo';
+  --md-ref-typeface-plain: 'Archivo';
+  --md-outlined-button-container-shape: 0.25rem;
+  --md-outlined-icon-button-container-shape: 0.25rem;
+  --md-outlined-button-label-text-weight: 600;
+
   /* list */
-  --md-list-item-label-text-color: var(--primary);
+  --md-list-container-color: transparent;
+  --md-list-item-label-text-color: var(--on-surface);
+  --md-list-item-label-text-weight: 600;
 
   /* button */
   --md-outlined-button-label-text-color: var(--primary);
@@ -33,17 +41,11 @@ html {
   --md-outlined-icon-button-pressed-icon-color: var(--on-surface-variant);
 
   --md-outlined-icon-button-selected-hover-icon-color: var(--on-surface-variant);
-  --md-outlined-icon-button-selected-icon-color: var(--on-surface-variant);
+  --md-outlined-icon-button-selected-icon-color: var(--accent);
   --md-outlined-icon-button-selected-container-color: var(--surface-container-highest);
   --md-outlined-icon-button-selected-focus-icon-color: var(--on-surface-variant);
   --md-outlined-icon-button-selected-pressed-icon-color: var(--on-surface-variant);
 
   /* progress */
   --md-circular-progress-active-indicator-color: var(--primary);
-}
-
-md-outlined-icon-button[selected] {
-  border: 1px solid var(--on-surface-variant);
-  border-radius: 100%;
-  box-sizing: border-box;
 }

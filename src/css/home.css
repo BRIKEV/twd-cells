@@ -19,8 +19,7 @@
   padding: 1.5rem;
   box-sizing: border-box;
   background-color: var(--surface-container);
-  border-radius: var(--border-radius-container);
-  border-bottom-left-radius: 2rem;
+  border-top: 4px solid var(--accent);
 }
 
 .img-container {
@@ -41,8 +40,9 @@
 .recipe-title {
   display: block;
   margin-top: 1.5rem;
-  font-size: 2.25rem;
-  line-height: 3rem;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  font-weight: 600;
 }
 
 .banner-text {
@@ -67,15 +67,20 @@
 .categories-list {
   display: grid;
   grid-template-columns: repeat(1, 1fr);
-  grid-gap: 2rem;
+  grid-gap: 1rem;
   justify-content: space-between;
   margin-top: 1.5rem;
   background: none;
 }
 
 .category-item {
-  border-radius: 0.5rem;
-  background: var(--surface-container);
+  border: 1px solid var(--hairline);
+  border-radius: var(--border-radius-container);
+  background: var(--surface);
+  transition: border-color 0.15s ease;
+}
+.category-item:hover {
+  border-color: var(--primary);
 }
 
 .category-image {
@@ -94,7 +99,6 @@
   .banner {
     display: flex;
     gap: 2rem;
-    border-bottom-left-radius: var(--border-radius-container);
   }
 
   .img-container {

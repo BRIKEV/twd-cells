@@ -8,7 +8,7 @@
 
 html,
 body {
-  --border-radius-container: 0.5rem;
+  --border-radius-container: 0.25rem;
   --border-radius-img: 0.25rem;
 
   height: 100%;
@@ -17,8 +17,8 @@ body {
 body {
   margin: 0;
   background-color: var(--surface);
-  font-family: 'Roboto Serif', sans-serif;
-  font-weight: 300;
+  font-family: 'Archivo', system-ui, sans-serif;
+  font-weight: 400;
   font-size: 1rem;
   line-height: 1.5rem;
   font-style: normal;
@@ -48,26 +48,35 @@ ul {
 }
 
 h2 {
-  font-size: 1.5rem;
-  line-height: 2rem;
-  font-weight: 300;
+  font-size: 2.25rem;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--primary-strong);
 }
 
 .heading-h3,
 h3 {
-  font-size: 1rem;
+  font-size: 0.875rem;
   line-height: 1.5rem;
-  font-weight: 300;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+  color: var(--accent);
 }
 
 a {
   text-decoration: none;
   color: var(--primary);
 }
-a:hover,
-a:focus {
-  color: var(--on-surface-variant);
+a:hover {
+  color: var(--primary-strong);
+  text-decoration: underline;
+}
+a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
 }
 
 md-icon[filled] {
@@ -83,7 +92,7 @@ md-icon[filled] {
 }
 
 .page-header h2 {
-  margin-top: 3rem;
+  margin-top: 2rem;
 }
 
 .page-header-actions {
@@ -107,8 +116,7 @@ md-circular-progress {
 /* 768px */
 @media (min-width: 48rem) {
   h2 {
-    font-size: 2.5rem;
-    line-height: 4rem;
+    font-size: 3rem;
   }
 
   .md-outlined-button-text {
@@ -119,6 +127,25 @@ md-circular-progress {
 /* 1280px */
 @media (min-width: 64rem) {
   h2 {
-    font-size: 3rem;
+    font-size: 3.5rem;
+  }
+}
+
+/* Something could not be loaded */
+
+.load-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-top: 1.5rem;
+  padding: 1.25rem 1.5rem;
+  border-left: 4px solid var(--accent);
+  background: var(--surface-container);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    --page-transition-animation-duration: 1ms;
   }
 }

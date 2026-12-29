@@ -2,9 +2,6 @@ import { css } from 'lit';
 
 export const styles = css`
   :host {
-    --on-surface: var(--on-surface-dark, #1f1b13);
-    --surface: var(--surface-dark, #fff8f0);
-
     box-sizing: border-box;
     background-color: var(--surface);
     color: var(--on-surface);
@@ -22,7 +19,7 @@ export const styles = css`
     flex: 1;
     display: flex;
     flex-direction: column;
-    padding-top: 2.5rem;
+    padding: 2.5rem 0 5rem;
   }
 
   .region {
@@ -39,18 +36,28 @@ export const styles = css`
     box-sizing: border-box;
   }
 
+  .footer {
+    background-color: var(--footer);
+    color: var(--on-footer);
+  }
+
   .footer-content {
     width: 100%;
-    padding: 5rem 0 2rem;
+    padding: 2rem 0;
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+  }
+
+  .footer p {
+    margin: 0;
   }
 
   a {
-    text-decoration: none;
-    color: var(--primary);
+    color: var(--footer-link);
   }
-  a:hover,
-  a:focus {
-    color: var(--on-surface-variant);
+  a:focus-visible {
+    outline: 3px solid var(--footer-link);
+    outline-offset: 3px;
   }
 
   /* 768px */
@@ -59,6 +66,7 @@ export const styles = css`
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 2rem;
     }
   }
 
@@ -84,18 +92,5 @@ export const styles = css`
     .footer-content {
       max-width: 71.5rem;
     }
-  }
-
-  /* DARK MODE */
-  /* @media (prefers-color-scheme: dark) {
-    :host {
-      --on-surface-dark: #EAE2D4;
-      --surface-dark: #16130B;
-    }
-  } */
-
-  :root[color-scheme-dark] {
-    --on-surface-dark: #eae2d4;
-    --surface-dark: #16130b;
   }
 `;
