@@ -4,7 +4,7 @@ const {
   appConfig: {
     recipesService: { basePath = undefined, userId = undefined, actions = undefined } = {},
   } = {},
-} = getConfig();
+} = getConfig() as { appConfig?: { recipesService?: any } };
 
 function getFetchUrl(action: string, param?: string, paramValue?: string): URL {
   const pathParts = [basePath, userId, action].filter(Boolean);

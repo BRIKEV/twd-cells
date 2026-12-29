@@ -10,9 +10,11 @@
     "dev:ci": "COVERAGE=true NODE_ENV=production vite",
     "build": "tsc && vite build",
     "preview": "npm run build && vite preview",
+    "type-check": "tsc",
     "test": "playwright test",
     "coverage:report": "nyc report --reporter=text --reporter=html",
     "test:ci": "npx twd-cli run",
+    "lint:twd": "twd-lint",
     "collect:coverage:text": "npx nyc report --reporter=text --temp-dir .nyc_output",
     "collect:coverage:html": "npx nyc report --reporter=html --temp-dir .nyc_output",
     "collect:coverage:lcov": "npx nyc report --reporter=lcov --temp-dir .nyc_output"
@@ -33,6 +35,7 @@
     "playwright": "^1.0.0",
     "twd-cli": "1.17.0",
     "twd-js": "1.19.0",
+    "twd-lint": "1.0.1",
     "typescript": "^5.3.3",
     "vite": "^7.3.1",
     "vite-plugin-istanbul": "^9.0.1"
