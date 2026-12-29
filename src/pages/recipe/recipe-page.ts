@@ -7,6 +7,7 @@ import '@material/web/button/outlined-button.js';
 import '@material/web/icon/icon.js';
 import { MdOutlinedIconButton } from '@material/web/iconbutton/outlined-icon-button.js';
 import '@material/web/progress/circular-progress.js';
+import { loadErrorTpl } from '../../components/load-error.js';
 import '../../components/page-layout.js';
 import { PageLayout } from '../../components/page-layout.js';
 
@@ -25,6 +26,9 @@ export class RecipePage extends PageTransitionsMixin(LitElement) {
 
   @state()
   protected _recipe: Recipe | null = null;
+
+  @state()
+  protected _error: 'failed' | 'not-found' | null = null;
 
   @state()
   protected _likedRecipes: Set<Recipe> | null = null;
@@ -59,7 +63,7 @@ export class RecipePage extends PageTransitionsMixin(LitElement) {
     this._layout = this.querySelector('page-layout');
   }
 
-  async updated(props: any) {
+  updated(props: any) {
     super.updated?.(props);
 
     if (props.has('params') && this.params.recipeId) {
@@ -67,9 +71,20 @@ export class RecipePage extends PageTransitionsMixin(LitElement) {
         return;
       }
 
-      this._recipe = null;
-      const recipe = await getMealDetailsById(this.params.recipeId);
-      this._recipe = recipe.meals[0];
+      this._loadRecipe(this.params.recipeId);
+    }
+  }
+
+  async _loadRecipe(recipeId: string) {
+    this._recipe = null;
+    this._error = null;
+    const data = await getMealDetailsById(recipeId);
+    if (this.params.recipeId !== recipeId) {
+      return; // another recipe was opened meanwhile
+    }
+    this._recipe = data?.meals?.[0] ?? null;
+    if (!this._recipe) {
+      this._error = data ? 'not-found' : 'failed';
     }
   }
 
@@ -78,6 +93,8 @@ export class RecipePage extends PageTransitionsMixin(LitElement) {
       <page-layout>
         ${this._recipe
           ? html` ${this._headerTpl} ${this._recipeTpl} `
+          : this._error
+          ? this._errorTpl
           : html`
               <md-circular-progress
                 aria-label="Loading..."
@@ -86,6 +103,23 @@ export class RecipePage extends PageTransitionsMixin(LitElement) {
               ></md-circular-progress>
             `}
       </page-layout>
+    `;
+  }
+
+  get _errorTpl() {
+    return html`
+      <div class="page-header">
+        <md-outlined-button aria-label="Back to home" href="#!/">
+          <md-icon filled slot="icon">arrow_back</md-icon>
+          <span class="md-outlined-button-text">Back to</span> home
+        </md-outlined-button>
+      </div>
+      ${this._error === 'not-found'
+        ? loadErrorTpl('This recipe does not exist.')
+        : loadErrorTpl(
+            'We could not load this recipe.',
+            () => this.params.recipeId && this._loadRecipe(this.params.recipeId),
+          )}
     `;
   }
 
@@ -130,9 +164,9 @@ export class RecipePage extends PageTransitionsMixin(LitElement) {
           </md-outlined-button>
 
           <md-outlined-icon-button
-            aria-label="Add receipe to favorite"
+            aria-label="Add ${this._recipe?.strMeal} to favorites"
             toggle
-            @click="${(ev: CustomEvent) => this._recipe && this._addLikedRecipes(ev, this._recipe)}"
+            @change="${(ev: CustomEvent) => this._recipe && this._addLikedRecipes(ev, this._recipe)}"
             ?selected="${this._likedRecipes
               ? Boolean([...this._likedRecipes].find(item => item.idMeal === this._recipe?.idMeal))
               : false}"

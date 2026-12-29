@@ -9,6 +9,7 @@ import { MdOutlinedIconButton } from '@material/web/iconbutton/outlined-icon-but
 import '@material/web/progress/circular-progress.js';
 import '@material/web/list/list-item.js';
 import '@material/web/list/list.js';
+import { loadErrorTpl } from '../../components/load-error.js';
 import '../../components/page-layout.js';
 import { PageLayout } from '../../components/page-layout.js';
 import { PageMixin } from '@open-cells/page-mixin';
@@ -32,8 +33,13 @@ export class HomePage extends PageTransitionsMixin(PageMixin(LitElement)) {
   @state()
   protected _likedRecipes: Set<Recipe> | null = null;
 
+  @state()
+  protected _randomRecipeFailed = false;
+
+  @state()
+  protected _categoriesFailed = false;
+
   connectedCallback() {
-    ``;
     super.connectedCallback();
 
     this.subscribe('random-recipe', (data: Recipe) => {
@@ -63,21 +69,43 @@ export class HomePage extends PageTransitionsMixin(PageMixin(LitElement)) {
     super.disconnectedCallback();
   }
 
-  async firstUpdated(props: any) {
+  firstUpdated(props: any) {
     super.firstUpdated?.(props);
 
-    if (!this._randomRecipe) {
-      const recipe = await getRandomMeal();
-      this.publish('random-recipe', recipe?.meals?.[0]);
-    }
+    this._layout = this.querySelector('page-layout');
 
+    if (!this._randomRecipe) {
+      this._loadRandomRecipe();
+    }
     if (!this._categoriesList) {
-      const { categories } = await getAllCategories();
+      this._loadCategories();
+    }
+  }
+
+  async _loadRandomRecipe() {
+    this._randomRecipeFailed = false;
+    const recipe = (await getRandomMeal())?.meals?.[0];
+    // Cells removes pages from the DOM when there are too many: drop late answers
+    if (!this.isConnected) {
+      return;
+    }
+    this._randomRecipeFailed = !recipe;
+    if (recipe) {
+      this.publish('random-recipe', recipe);
+    }
+  }
+
+  async _loadCategories() {
+    this._categoriesFailed = false;
+    const categories = (await getAllCategories())?.categories;
+    if (!this.isConnected) {
+      return;
+    }
+    this._categoriesFailed = !categories;
+    if (categories) {
       categories.sort((a: Category, b: Category) => a.strCategory.localeCompare(b.strCategory));
       this.publish('categories', categories);
     }
-
-    this._layout = this.querySelector('page-layout');
   }
 
   render() {
@@ -99,6 +127,8 @@ export class HomePage extends PageTransitionsMixin(PageMixin(LitElement)) {
         <div class="banner">
           ${this._randomRecipe
             ? html`${this._bannerTpl}`
+            : this._randomRecipeFailed
+            ? loadErrorTpl('We could not load the daily special.', () => this._loadRandomRecipe())
             : html`
                 <md-circular-progress
                   aria-label="Loading..."
@@ -112,6 +142,8 @@ export class HomePage extends PageTransitionsMixin(PageMixin(LitElement)) {
           <h3>Recipes Categories</h3>
           ${this._categoriesList
             ? html`${this._categoriesTpl}`
+            : this._categoriesFailed
+            ? loadErrorTpl('We could not load the categories.', () => this._loadCategories())
             : html`
                 <md-circular-progress
                   aria-label="Loading..."
@@ -157,9 +189,9 @@ export class HomePage extends PageTransitionsMixin(PageMixin(LitElement)) {
           </md-outlined-button>
 
           <md-outlined-icon-button
-            aria-label="Add recipe to favorite"
+            aria-label="Add ${this._randomRecipe?.strMeal} to favorites"
             toggle
-            @click="${(ev: CustomEvent) =>
+            @change="${(ev: CustomEvent) =>
               this._randomRecipe && this._addLikedRecipes(ev, this._randomRecipe)}"
             ?selected="${Boolean(
               this._likedRecipes

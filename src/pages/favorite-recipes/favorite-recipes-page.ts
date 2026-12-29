@@ -107,9 +107,9 @@ export class FavoriteRecipesPage extends PageTransitionsMixin(LitElement) {
                     </md-outlined-button>
 
                     <md-outlined-icon-button
-                      aria-label="Add receipe to favorite"
+                      aria-label="Add ${recipe.strMeal} to favorites"
                       toggle
-                      @click="${(ev: CustomEvent) => this._addLikedRecipes(ev, recipe)}"
+                      @change="${(ev: CustomEvent) => this._addLikedRecipes(ev, recipe)}"
                       ?selected="${this._likedRecipes
                         ? Boolean(
                             [...this._likedRecipes].find(item => item.idMeal === recipe.idMeal),

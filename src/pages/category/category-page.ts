@@ -11,6 +11,7 @@ import '@material/web/button/outlined-button.js';
 import '@material/web/icon/icon.js';
 import { MdOutlinedIconButton } from '@material/web/iconbutton/outlined-icon-button.js';
 import '@material/web/progress/circular-progress.js';
+import { loadErrorTpl } from '../../components/load-error.js';
 import '../../components/page-layout.js';
 import { PageLayout } from '../../components/page-layout.js';
 
@@ -36,6 +37,9 @@ export class CategoryPage extends PageTransitionsMixin(LitElement) {
   @state()
   protected _recipesList: { [key: string]: any } | null = null;
 
+  @state()
+  protected _failed = false;
+
   @property({ type: Object })
   params: { category?: string } = {};
 
@@ -52,32 +56,48 @@ export class CategoryPage extends PageTransitionsMixin(LitElement) {
     }
 
     this._recipesList = null;
+    this._failed = false;
     const recipes = await getMealsByCategory(categoryName);
+    if (this._currentCategory?.strCategory !== categoryName) {
+      return; // another category was opened meanwhile
+    }
 
-    this._recipesList = {
-      ...(this._recipesList || {}),
-      [categoryName]: recipes.meals,
-    };
+    this._failed = !recipes?.meals;
+    if (recipes?.meals) {
+      this._recipesList = { [categoryName]: recipes.meals };
+    }
   }
 
-  async firstUpdated(props: any) {
+  firstUpdated(props: any) {
     super.firstUpdated(props);
 
+    this._layout = this.querySelector('page-layout');
+    this._load();
+  }
+
+  async _load() {
+    this._failed = false;
     if (!this._categoriesList) {
-      const { categories } = await getAllCategories();
+      const categories = (await getAllCategories())?.categories;
+      if (!this.isConnected) {
+        return;
+      }
+      if (!categories) {
+        this._failed = true;
+        return;
+      }
       this.pageController.publish('categories', categories);
     }
 
     this.setCategory();
-
-    this._layout = this.querySelector('page-layout');
   }
 
-  async setCategory() {
+  setCategory() {
     this._currentCategory = this._categoriesList?.find(
       (category: { strCategory: string }) =>
         category.strCategory?.toLowerCase() === this.params.category?.toLowerCase(),
     );
+    this._failed = !this._currentCategory;
     if (this._currentCategory) {
       this._getCurrentCategoryRecipes(this._currentCategory.strCategory);
     }
@@ -88,6 +108,8 @@ export class CategoryPage extends PageTransitionsMixin(LitElement) {
       <page-layout>
         ${this._currentCategory
           ? html` ${this._headerTpl} ${this._categoriesTpl} `
+          : this._failed
+          ? loadErrorTpl('We could not load this category.', () => this._load())
           : html`
               <md-circular-progress
                 aria-label="Loading..."
@@ -160,10 +182,9 @@ export class CategoryPage extends PageTransitionsMixin(LitElement) {
                     </a>
 
                     <md-outlined-icon-button
-                      md-outlined-icon-button
-                      aria-label="Add receipe to favorite"
+                      aria-label="Add ${recipe.strMeal} to favorites"
                       toggle
-                      @click="${(ev: CustomEvent) => this._addLikedRecipes(ev, recipe)}"
+                      @change="${(ev: CustomEvent) => this._addLikedRecipes(ev, recipe)}"
                       ?selected="${Boolean(
                         [...this._likedRecipes].find(item => item.idMeal === recipe.idMeal),
                       )}"
@@ -176,6 +197,8 @@ export class CategoryPage extends PageTransitionsMixin(LitElement) {
               )}
             </ul>
           `
+        : this._failed
+        ? loadErrorTpl('We could not load the recipes.', () => this._load())
         : html`
             <md-circular-progress
               aria-label="Loading..."
@@ -205,8 +228,13 @@ export class CategoryPage extends PageTransitionsMixin(LitElement) {
   }
 
   async _addLikedRecipes(ev: CustomEvent, recipe: Recipe) {
-    const favoriteRecipe = (await getMealDetailsById(recipe.idMeal)).meals[0];
-    (ev.target as MdOutlinedIconButton).selected
+    const toggle = ev.target as MdOutlinedIconButton;
+    const favoriteRecipe = (await getMealDetailsById(recipe.idMeal))?.meals?.[0];
+    if (!favoriteRecipe) {
+      toggle.selected = !toggle.selected; // nothing was saved
+      return;
+    }
+    toggle.selected
       ? this._likedRecipes.add(favoriteRecipe)
       : this._delete(favoriteRecipe.idMeal, this._likedRecipes);
     this.pageController.publish('liked-recipes', this._likedRecipes);
