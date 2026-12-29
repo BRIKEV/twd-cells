@@ -1,27 +1,65 @@
-import { twd } from 'twd-js';
-import { publish } from '@open-cells/core';
+import { twd, within } from 'twd-js';
+import { getCurrentRoute, publish } from '@open-cells/core';
+
+export const API_BASE = 'https://www.themealdb.com/api/json/v1/1';
 
 /**
- * Navigate an Open Cells app.
+ * Navigate an Open Cells app, and wait until the page is the active one.
  *
- * Open Cells runs with `useHistory: false`, so its router is driven by the URL
- * hash (`#!/...`) and the native `hashchange` event, not the History API. We set
- * `location.hash` directly, exactly like the app's own `<a href="#!/...">` links
- * do. This is the one Cells-specific helper the page tests need.
+ * Open Cells listens to the URL hash (`#!/...`), not to the History API that
+ * `twd.visit()` uses. So we change the hash, like the links of the app do.
  */
 export async function visit(path) {
-  window.location.hash = '#!' + (path.startsWith('/') ? path : `/${path}`);
-  await twd.wait(100); // let hashchange + the route's dynamic import settle
+  window.location.hash = `#!${path}`;
+  await twd.waitFor(
+    () => {
+      const { name, hashPath } = getCurrentRoute();
+      const page = document.querySelector(`${name}-page`);
+      if (hashPath !== path || page?.getAttribute('state') !== 'active') {
+        throw new Error(`${path} is not the active page yet`);
+      }
+    },
+    { message: `the page ${path}` },
+  );
 }
 
 /**
- * Reset the shared favourites state between tests.
+ * Start a test with an app that remembers nothing.
  *
- * Open Cells keeps liked recipes in an in-memory channel that outlives a single
- * test, so `localStorage.clear()` isn't enough. Publish an empty set (the same
- * `publish()` the app uses) in `beforeEach` to keep favourites tests independent
- * of execution order.
+ * Open Cells keeps state in three places that outlive a test:
+ * - the pages: it hides the old ones instead of removing them
+ * - the channels: each one gives its last value to every new subscriber
+ * - localStorage, where the app saves the favorites
  */
-export function resetFavourites() {
+export async function resetApp() {
+  twd.clearRequestMockRules();
+  await visit('/not-found');
+  window.$bridge.TemplateManager.removeTemplates('not-found', '__cross');
+  publish('random-recipe', null);
+  publish('categories', null);
   publish('liked-recipes', new Set());
+  localStorage.clear();
+}
+
+/**
+ * Find a Material Web control by role and name.
+ *
+ * <md-outlined-button> and the others keep their real <button> or <a> inside
+ * their Shadow DOM, and `screenDom` does not look there. This runs the same
+ * Testing Library query inside each control of the active page.
+ */
+export function findControl(role, options) {
+  return twd.waitFor(
+    () => {
+      const page = document.querySelector('[data-cells-page][state="active"]');
+      const matches = [...page.querySelectorAll('*')]
+        .filter(element => element.shadowRoot && element.localName.startsWith('md-'))
+        .flatMap(element => within(element.shadowRoot).queryAllByRole(role, options));
+      if (matches.length !== 1) {
+        throw new Error(`${matches.length} controls with the role ${role}, expected 1`);
+      }
+      return matches[0];
+    },
+    { message: `a ${role} named ${options?.name}` },
+  );
 }

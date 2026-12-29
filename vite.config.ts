@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite';
-import { twd } from 'twd-js/vite-plugin';
+import { twd, removeMockServiceWorker } from 'twd-js/vite-plugin';
 import istanbul from 'vite-plugin-istanbul';
 
 // Coverage is opt-in: `npm run dev:ci` sets COVERAGE=true, which adds Istanbul
@@ -11,17 +11,15 @@ const withCoverage = process.env.COVERAGE === 'true';
 
 export default defineConfig({
   plugins: [
-    // TWD sidebar + request mocking, discovered in dev. Replaces the manual
-    // initTWD() snippet in index.html.
+    // TWD sidebar and request mocking, only in the dev server. rootSelector is
+    // the Open Cells main node: queries look for elements inside it.
     twd({
-      testFilePattern: '/**/*.twd.test.{js,ts}',
-      open: true,
-      position: 'left',
-      search: true,
-      serviceWorker: true,
-      serviceWorkerUrl: '/mock-sw.js',
+      testFilePattern: '/**/*.twd.test.js',
+      search: true, // filter box
+      pace: true, // speed selector
       rootSelector: '#app-content',
     }),
+    removeMockServiceWorker(),
     withCoverage &&
       istanbul({
         include: 'src/**/*',
@@ -30,4 +28,8 @@ export default defineConfig({
         checkProd: false,
       }),
   ],
+  server: {
+    // twd-cli writes its report here, and an HTML change would reload the page
+    watch: { ignored: ['**/.twd/**'] },
+  },
 });

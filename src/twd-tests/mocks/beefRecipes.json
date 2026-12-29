@@ -1,0 +1,18 @@
+{
+  "meals": [
+    {
+      "strMeal": "Beef and Broccoli Stir-Fry",
+      "strMealThumb": "/src/twd-tests/mocks/images/stirfry.svg",
+      "idMeal": "53366",
+      "strArea": "Chinese",
+      "strCountry": "China"
+    },
+    {
+      "strMeal": "Beef and Mustard Pie",
+      "strMealThumb": "/src/twd-tests/mocks/images/pie.svg",
+      "idMeal": "52874",
+      "strArea": "British",
+      "strCountry": "United Kingdom"
+    }
+  ]
+}

@@ -1,0 +1,436 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "TheMealDB, the part this app uses",
+    "version": "1.0.0",
+    "description": "Written by hand from the responses of the public API. TheMealDB does not publish an OpenAPI spec."
+  },
+  "servers": [
+    {
+      "url": "https://www.themealdb.com/api/json/v1/1"
+    }
+  ],
+  "paths": {
+    "/random.php": {
+      "get": {
+        "operationId": "getRandomMeal",
+        "summary": "One random meal",
+        "responses": {
+          "200": {
+            "description": "A list with one meal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "meals"
+                  ],
+                  "properties": {
+                    "meals": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Meal"
+                      },
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/categories.php": {
+      "get": {
+        "operationId": "getCategories",
+        "summary": "Every category, with its description",
+        "responses": {
+          "200": {
+            "description": "All the categories",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "categories"
+                  ],
+                  "properties": {
+                    "categories": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Category"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/filter.php": {
+      "get": {
+        "operationId": "getMealsByCategory",
+        "summary": "The meals of a category, in short form",
+        "parameters": [
+          {
+            "name": "c",
+            "in": "query",
+            "required": true,
+            "description": "Category name",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The meals, or null when the category does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "meals"
+                  ],
+                  "properties": {
+                    "meals": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/MealSummary"
+                      },
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/lookup.php": {
+      "get": {
+        "operationId": "getMealById",
+        "summary": "One meal, with its ingredients",
+        "parameters": [
+          {
+            "name": "i",
+            "in": "query",
+            "required": true,
+            "description": "Meal id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A list with one meal, or null when the id does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "meals"
+                  ],
+                  "properties": {
+                    "meals": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Meal"
+                      },
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Meal": {
+        "type": "object",
+        "required": [
+          "idMeal",
+          "strMeal",
+          "strCategory",
+          "strInstructions",
+          "strMealThumb",
+          "strIngredient1",
+          "strMeasure1"
+        ],
+        "properties": {
+          "idMeal": {
+            "type": "string",
+            "example": "53010"
+          },
+          "strMeal": {
+            "type": "string"
+          },
+          "strMealAlternate": {
+            "type": "string",
+            "nullable": true
+          },
+          "strCategory": {
+            "type": "string"
+          },
+          "strArea": {
+            "type": "string",
+            "nullable": true
+          },
+          "strCountry": {
+            "type": "string",
+            "nullable": true
+          },
+          "strInstructions": {
+            "type": "string"
+          },
+          "strMealThumb": {
+            "type": "string"
+          },
+          "strTags": {
+            "type": "string",
+            "nullable": true
+          },
+          "strYoutube": {
+            "type": "string",
+            "nullable": true
+          },
+          "strIngredient1": {
+            "type": "string",
+            "nullable": true
+          },
+          "strIngredient2": {
+            "type": "string",
+            "nullable": true
+          },
+          "strIngredient3": {
+            "type": "string",
+            "nullable": true
+          },
+          "strIngredient4": {
+            "type": "string",
+            "nullable": true
+          },
+          "strIngredient5": {
+            "type": "string",
+            "nullable": true
+          },
+          "strIngredient6": {
+            "type": "string",
+            "nullable": true
+          },
+          "strIngredient7": {
+            "type": "string",
+            "nullable": true
+          },
+          "strIngredient8": {
+            "type": "string",
+            "nullable": true
+          },
+          "strIngredient9": {
+            "type": "string",
+            "nullable": true
+          },
+          "strIngredient10": {
+            "type": "string",
+            "nullable": true
+          },
+          "strIngredient11": {
+            "type": "string",
+            "nullable": true
+          },
+          "strIngredient12": {
+            "type": "string",
+            "nullable": true
+          },
+          "strIngredient13": {
+            "type": "string",
+            "nullable": true
+          },
+          "strIngredient14": {
+            "type": "string",
+            "nullable": true
+          },
+          "strIngredient15": {
+            "type": "string",
+            "nullable": true
+          },
+          "strIngredient16": {
+            "type": "string",
+            "nullable": true
+          },
+          "strIngredient17": {
+            "type": "string",
+            "nullable": true
+          },
+          "strIngredient18": {
+            "type": "string",
+            "nullable": true
+          },
+          "strIngredient19": {
+            "type": "string",
+            "nullable": true
+          },
+          "strIngredient20": {
+            "type": "string",
+            "nullable": true
+          },
+          "strMeasure1": {
+            "type": "string",
+            "nullable": true
+          },
+          "strMeasure2": {
+            "type": "string",
+            "nullable": true
+          },
+          "strMeasure3": {
+            "type": "string",
+            "nullable": true
+          },
+          "strMeasure4": {
+            "type": "string",
+            "nullable": true
+          },
+          "strMeasure5": {
+            "type": "string",
+            "nullable": true
+          },
+          "strMeasure6": {
+            "type": "string",
+            "nullable": true
+          },
+          "strMeasure7": {
+            "type": "string",
+            "nullable": true
+          },
+          "strMeasure8": {
+            "type": "string",
+            "nullable": true
+          },
+          "strMeasure9": {
+            "type": "string",
+            "nullable": true
+          },
+          "strMeasure10": {
+            "type": "string",
+            "nullable": true
+          },
+          "strMeasure11": {
+            "type": "string",
+            "nullable": true
+          },
+          "strMeasure12": {
+            "type": "string",
+            "nullable": true
+          },
+          "strMeasure13": {
+            "type": "string",
+            "nullable": true
+          },
+          "strMeasure14": {
+            "type": "string",
+            "nullable": true
+          },
+          "strMeasure15": {
+            "type": "string",
+            "nullable": true
+          },
+          "strMeasure16": {
+            "type": "string",
+            "nullable": true
+          },
+          "strMeasure17": {
+            "type": "string",
+            "nullable": true
+          },
+          "strMeasure18": {
+            "type": "string",
+            "nullable": true
+          },
+          "strMeasure19": {
+            "type": "string",
+            "nullable": true
+          },
+          "strMeasure20": {
+            "type": "string",
+            "nullable": true
+          },
+          "strSource": {
+            "type": "string",
+            "nullable": true
+          },
+          "strImageSource": {
+            "type": "string",
+            "nullable": true
+          },
+          "strCreativeCommonsConfirmed": {
+            "type": "string",
+            "nullable": true
+          },
+          "dateModified": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "MealSummary": {
+        "type": "object",
+        "required": [
+          "idMeal",
+          "strMeal",
+          "strMealThumb"
+        ],
+        "properties": {
+          "idMeal": {
+            "type": "string"
+          },
+          "strMeal": {
+            "type": "string"
+          },
+          "strMealThumb": {
+            "type": "string"
+          },
+          "strArea": {
+            "type": "string",
+            "nullable": true
+          },
+          "strCountry": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "Category": {
+        "type": "object",
+        "required": [
+          "idCategory",
+          "strCategory",
+          "strCategoryThumb",
+          "strCategoryDescription"
+        ],
+        "properties": {
+          "idCategory": {
+            "type": "string"
+          },
+          "strCategory": {
+            "type": "string"
+          },
+          "strCategoryThumb": {
+            "type": "string"
+          },
+          "strCategoryDescription": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
