@@ -5,6 +5,7 @@
 @import url('./recipe.css');
 @import url('./categories.css');
 @import url('./favorites.css');
+@import url('./shopping-list.css');
 
 html,
 body {

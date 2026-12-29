@@ -151,6 +151,47 @@
           }
         }
       }
+    },
+    "/list.php": {
+      "get": {
+        "operationId": "getIngredients",
+        "summary": "Every ingredient the API knows, with its type",
+        "parameters": [
+          {
+            "name": "i",
+            "in": "query",
+            "required": true,
+            "description": "Always \"list\"",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The ingredients. The API calls the list \"meals\" here too",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "meals"
+                  ],
+                  "properties": {
+                    "meals": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Ingredient"
+                      },
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -428,6 +469,35 @@
           },
           "strCategoryDescription": {
             "type": "string"
+          }
+        }
+      },
+      "Ingredient": {
+        "type": "object",
+        "required": [
+          "idIngredient",
+          "strIngredient",
+          "strType"
+        ],
+        "properties": {
+          "idIngredient": {
+            "type": "string"
+          },
+          "strIngredient": {
+            "type": "string"
+          },
+          "strDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "strThumb": {
+            "type": "string",
+            "nullable": true
+          },
+          "strType": {
+            "type": "string",
+            "nullable": true,
+            "description": "Such as \"Meat\" or \"Dairy\". Half of the ingredients have no type"
           }
         }
       }

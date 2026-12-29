@@ -5,6 +5,7 @@ html {
   --primary: #175a94;
   --primary-strong: #0d3a66;
   --accent: #cb3f4a;
+  --done: #1c7c7c;
   --surface: #ffffff;
   --surface-container: #f2f6fa;
   --surface-container-highest: #dde8f2;
@@ -28,6 +29,7 @@ html {
   --primary: #86c5f7;
   --primary-strong: #b8defc;
   --accent: #ff8d92;
+  --done: #6fdcdc;
   --surface: #0a1a2c;
   --surface-container: #12273d;
   --surface-container-highest: #1e3a57;

@@ -46,6 +46,25 @@ html {
   --md-outlined-icon-button-selected-focus-icon-color: var(--on-surface-variant);
   --md-outlined-icon-button-selected-pressed-icon-color: var(--on-surface-variant);
 
+  /* form */
+  --md-filled-button-container-color: var(--primary);
+  --md-filled-button-container-shape: 0.25rem;
+  --md-filled-button-label-text-color: var(--surface);
+  --md-filled-button-focus-label-text-color: var(--surface);
+  --md-filled-button-hover-label-text-color: var(--surface);
+  --md-filled-button-pressed-label-text-color: var(--surface);
+  --md-sys-color-primary: var(--primary);
+  --md-sys-color-on-primary: var(--surface);
+  --md-sys-color-on-surface: var(--on-surface);
+  --md-sys-color-on-surface-variant: var(--on-surface-variant);
+  --md-sys-color-outline: var(--outline);
+  --md-sys-color-error: var(--accent);
+  --md-sys-color-on-error-container: var(--accent);
+  --md-checkbox-selected-container-color: var(--done);
+  --md-checkbox-selected-hover-container-color: var(--done);
+  --md-checkbox-selected-focus-container-color: var(--done);
+  --md-checkbox-selected-pressed-container-color: var(--done);
+
   /* progress */
   --md-circular-progress-active-indicator-color: var(--primary);
 }

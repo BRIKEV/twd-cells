@@ -7,6 +7,7 @@ import '@material/web/button/outlined-button.js';
 import '@material/web/icon/icon.js';
 import { MdOutlinedIconButton } from '@material/web/iconbutton/outlined-icon-button.js';
 import '@material/web/progress/circular-progress.js';
+import { listFromRecipe, ShoppingList } from '../../components/shopping-list.js';
 import { loadErrorTpl } from '../../components/load-error.js';
 import '../../components/page-layout.js';
 import { PageLayout } from '../../components/page-layout.js';
@@ -18,6 +19,7 @@ export class RecipePage extends PageTransitionsMixin(LitElement) {
 
   private _recipeInstructions: string[] = [];
   private _layout: PageLayout | null = null;
+  private _shoppingList: ShoppingList | null = null;
 
   protected createRenderRoot(): HTMLElement | DocumentFragment {
     // @ts-ignore
@@ -42,10 +44,14 @@ export class RecipePage extends PageTransitionsMixin(LitElement) {
     this.pageController.subscribe('liked-recipes', (data: Set<Recipe>) => {
       this._likedRecipes = data;
     });
+    this.pageController.subscribe('shopping-list', (data: ShoppingList | null) => {
+      this._shoppingList = data;
+    });
   }
 
   disconnectedCallback() {
     this.pageController.unsubscribe('liked-recipes');
+    this.pageController.unsubscribe('shopping-list');
     super.disconnectedCallback();
   }
 
@@ -174,6 +180,11 @@ export class RecipePage extends PageTransitionsMixin(LitElement) {
             <md-icon>favorite</md-icon>
             <md-icon slot="selected" filled>favorite</md-icon>
           </md-outlined-icon-button>
+
+          <md-outlined-button @click="${() => this._openShoppingList()}">
+            <md-icon slot="icon">shopping_basket</md-icon>
+            Shopping list
+          </md-outlined-button>
         </div>
       </div>
     `;
@@ -227,6 +238,14 @@ export class RecipePage extends PageTransitionsMixin(LitElement) {
         </div>
       </div>
     `;
+  }
+
+  _openShoppingList() {
+    // Opening the list of the same recipe again keeps what was ticked off
+    if (this._recipe && this._shoppingList?.recipeId !== this._recipe.idMeal) {
+      this.pageController.publish('shopping-list', listFromRecipe(this._recipe));
+    }
+    this.pageController.navigate('shopping-list', {});
   }
 
   _navigateToHome(ev: CustomEvent) {

@@ -36,7 +36,7 @@ export async function visit(path) {
  * Open Cells keeps state in three places that outlive a test:
  * - the pages: it hides the old ones instead of removing them
  * - the channels: each one gives its last value to every new subscriber
- * - localStorage, where the app saves the favorites
+ * - localStorage, where the app saves the favorites and the shopping list
  */
 export async function resetApp() {
   twd.clearRequestMockRules();
@@ -45,6 +45,8 @@ export async function resetApp() {
   publish('random-recipe', null);
   publish('categories', null);
   publish('liked-recipes', new Set());
+  publish('ingredient-types', null);
+  publish('shopping-list', null);
   localStorage.clear();
 }
 
@@ -69,4 +71,19 @@ export function findControl(role, options) {
     },
     { message: `a ${role} named ${options?.name}` },
   );
+}
+
+/** Testing Library queries inside the Shadow DOM of one of our components. */
+export async function findComponent(tag) {
+  const element = await twd.waitFor(
+    () => {
+      const found = document.querySelector(`[data-cells-page][state="active"] ${tag}`);
+      if (!found?.shadowRoot) {
+        throw new Error(`<${tag}> is not rendered yet`);
+      }
+      return found;
+    },
+    { message: `<${tag}>` },
+  );
+  return within(element.shadowRoot);
 }

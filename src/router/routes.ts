@@ -34,6 +34,14 @@ export const routes: RouteDefinition[] = [
     },
   },
   {
+    path: '/shopping-list',
+    name: 'shopping-list',
+    component: 'shopping-list-page',
+    action: async () => {
+      await import('../pages/shopping-list/shopping-list-page.js');
+    },
+  },
+  {
     path: '/not-found',
     name: 'not-found',
     notFound: true,
