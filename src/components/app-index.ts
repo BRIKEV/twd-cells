@@ -4,6 +4,7 @@ import { customElement, state } from 'lit/decorators.js';
 import { ElementController } from '@open-cells/element-controller';
 import { routes } from '../router/routes.js';
 import { styles } from './app-index.css.js';
+import type { ShoppingList } from './shopping-list.js';
 import '@material/web/icon/icon.js';
 import '@material/web/iconbutton/outlined-icon-button.js';
 import '@open-cells/page-transitions/page-transition-head-styles.js';
@@ -39,6 +40,12 @@ export class AppIndex extends LitElement {
     this.elementController.subscribe('liked-recipes', (data: Set<Object>) => {
       this._setLocalStorage(data);
     });
+
+    const savedList = localStorage.getItem('_shoppingList');
+    this.elementController.publish('shopping-list', savedList ? JSON.parse(savedList) : null);
+    this.elementController.subscribe('shopping-list', (data: ShoppingList | null) => {
+      localStorage.setItem('_shoppingList', JSON.stringify(data));
+    });
   }
 
   firstUpdated(props: any) {
@@ -66,6 +73,10 @@ export class AppIndex extends LitElement {
             <md-icon>skillet</md-icon>
             <h1><a href="#!/">Cells Recipes</a></h1>
           </div>
+          <a class="header-list" href="#!/shopping-list">
+            <md-icon>shopping_basket</md-icon>
+            Shopping list
+          </a>
           <md-outlined-icon-button
             class="dark-mode"
             aria-label="Dark Mode"

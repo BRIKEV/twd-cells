@@ -12,3 +12,9 @@ type Category = {
   strCategoryDescription: string;
   strCategoryThumb: string;
 };
+
+type Ingredient = {
+  idIngredient: string;
+  strIngredient: string;
+  strType: string | null;
+};

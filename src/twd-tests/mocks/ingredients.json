@@ -1,0 +1,88 @@
+{
+  "meals": [
+    {
+      "idIngredient": "95",
+      "strIngredient": "Coriander",
+      "strDescription": null,
+      "strThumb": "https://www.themealdb.com/images/ingredients/coriander.png",
+      "strType": null
+    },
+    {
+      "idIngredient": "103",
+      "strIngredient": "Cucumber",
+      "strDescription": null,
+      "strThumb": "https://www.themealdb.com/images/ingredients/cucumber.png",
+      "strType": null
+    },
+    {
+      "idIngredient": "104",
+      "strIngredient": "Cumin",
+      "strDescription": null,
+      "strThumb": "https://www.themealdb.com/images/ingredients/cumin.png",
+      "strType": null
+    },
+    {
+      "idIngredient": "149",
+      "strIngredient": "Garlic",
+      "strDescription": null,
+      "strThumb": "https://www.themealdb.com/images/ingredients/garlic.png",
+      "strType": null
+    },
+    {
+      "idIngredient": "162",
+      "strIngredient": "Greek Yogurt",
+      "strDescription": null,
+      "strThumb": "https://www.themealdb.com/images/ingredients/greek_yogurt.png",
+      "strType": null
+    },
+    {
+      "idIngredient": "193",
+      "strIngredient": "Lamb Mince",
+      "strDescription": null,
+      "strThumb": "https://www.themealdb.com/images/ingredients/lamb_mince.png",
+      "strType": null
+    },
+    {
+      "idIngredient": "214",
+      "strIngredient": "Mint",
+      "strDescription": null,
+      "strThumb": "https://www.themealdb.com/images/ingredients/mint.png",
+      "strType": null
+    },
+    {
+      "idIngredient": "224",
+      "strIngredient": "Olive Oil",
+      "strDescription": null,
+      "strThumb": "https://www.themealdb.com/images/ingredients/olive_oil.png",
+      "strType": null
+    },
+    {
+      "idIngredient": "232",
+      "strIngredient": "Paprika",
+      "strDescription": null,
+      "strThumb": "https://www.themealdb.com/images/ingredients/paprika.png",
+      "strType": null
+    },
+    {
+      "idIngredient": "317",
+      "strIngredient": "Tomatoes",
+      "strDescription": null,
+      "strThumb": "https://www.themealdb.com/images/ingredients/tomatoes.png",
+      "strType": null
+    },
+    {
+      "idIngredient": "567",
+      "strIngredient": "Bun",
+      "strDescription": "A bun is a small, sometimes sweet, bread-based item[1] or roll",
+      "strThumb": "https://www.themealdb.com/images/ingredients/bun.png",
+      "strType": "Bread"
+    },
+    {
+      "idIngredient": "580",
+      "strIngredient": "Bulgur Wheat",
+      "strDescription": "Bulgur is a cereal food made from the cracked parboiled groats of several different wheat species, most often from durum wheat",
+      "strThumb": "https://www.themealdb.com/images/ingredients/bulgur_wheat.png",
+      "strType": "Cereal"
+    }
+  ]
+}

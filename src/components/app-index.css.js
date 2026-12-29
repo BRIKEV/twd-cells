@@ -73,6 +73,14 @@ export const styles = css`
     color: var(--accent);
   }
 
+  .header-list {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 1.5rem 0 auto;
+    font-weight: 600;
+  }
+
   a {
     text-decoration: none;
     color: var(--primary-strong);
